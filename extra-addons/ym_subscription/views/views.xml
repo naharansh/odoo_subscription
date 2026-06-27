@@ -345,7 +345,6 @@
             groups="base.group_user"/>
   <menuitem id="menu_subscription_quotations" name="Subscriptions" parent="menu_subscriptions_root"
             action="action_subscription_sale_orders" sequence="5"/>
-
   <menuitem id="menu_subscription_reporting" name="Reporting" parent="menu_subscriptions_root"
             sequence="50"/>
   <menuitem id="menu_subscription_analysis" name="Subscriptions Analysis" parent="menu_subscription_reporting"
