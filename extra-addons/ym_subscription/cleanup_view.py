@@ -1,0 +1,10 @@
+import psycopg2
+conn = psycopg2.connect(host='host.docker.internal', dbname='odoo_subs', user='odoo_subs', password='sub')
+cur = conn.cursor()
+cur.execute("DELETE FROM ir_ui_view WHERE name LIKE 'product.template.inherit.subscription%';")
+cur.execute("DELETE FROM ir_ui_view WHERE name LIKE 'product.template.subscription%';")
+cur.execute("DELETE FROM ir_model_data WHERE model='ir.ui.view' AND name='product_template_form_view_subscription';")
+conn.commit()
+cur.close()
+conn.close()
+print('View cleaned up')

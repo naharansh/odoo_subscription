@@ -1,0 +1,363 @@
+<odoo>
+  <record id="subscription_plan_list_view" model="ir.ui.view">
+    <field name="name">subscription.plan.list</field>
+    <field name="model">subscription.plan</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="recurrence_duration" string="Billing Period"/>
+        <field name="recurrence_unit" string="Unit"/>
+        <field name="unit_price"/>
+        <field name="closable"/>
+        <field name="pausable"/>
+        <field name="renew"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="subscription_plan_form_view" model="ir.ui.view">
+    <field name="name">subscription.plan.form</field>
+    <field name="model">subscription.plan</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <div class="oe_title">
+            <h1><field name="name" placeholder="Plan Name"/></h1>
+          </div>
+          <group string="Details">
+            <group>
+              <label for="recurrence_duration" string="Billing Period"/>
+              <div class="o_row">
+                <field name="recurrence_duration" class="oe_inline"/>
+                <field name="recurrence_unit" class="oe_inline"/>
+              </div>
+              <field name="align_to_period_start"/>
+            </group>
+            <group>
+              <field name="automatic_closing"/>
+              <field name="automatic_closing_days" invisible="not automatic_closing"/>
+              <field name="invoice_email_template_id"/>
+            </group>
+          </group>
+          <group string="Self-Service">
+            <group>
+              <field name="closable"/>
+              <field name="pausable"/>
+              <field name="add_products"/>
+            </group>
+            <group>
+              <field name="renew"/>
+              <field name="optional_plan_ids" widget="many2many_tags"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Pricing" name="pricing">
+              <field name="pricing_ids">
+                <list>
+                  <field name="apply_to"/>
+                  <field name="product_tmpl_id"/>
+                  <field name="categ_id"/>
+                  <field name="fixed_price"/>
+                  <field name="min_quantity"/>
+                  <field name="uom_id"/>
+                  <field name="validity_start"/>
+                  <field name="validity_end"/>
+                </list>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="subscription_plan_pricing_form_view" model="ir.ui.view">
+    <field name="name">subscription.plan.pricing.form</field>
+    <field name="model">subscription.plan.pricing</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <group>
+              <field name="apply_to"/>
+              <field name="product_tmpl_id" invisible="apply_to != 'product'" required="apply_to == 'product'"/>
+              <field name="categ_id" invisible="apply_to != 'category'" required="apply_to == 'category'"/>
+              <field name="fixed_price"/>
+            </group>
+            <group>
+              <field name="plan_id" readonly="1"/>
+              <field name="min_quantity"/>
+              <field name="uom_id"/>
+              <label for="validity_start" string="Validity"/>
+              <div class="o_row">
+                <field name="validity_start" widget="daterange" options="{'related_end_date': 'validity_end'}"/>
+                <i class="fa fa-long-arrow-right mx-2" title="to"/>
+                <field name="validity_end" widget="daterange" options="{'related_start_date': 'validity_start'}"/>
+              </div>
+            </group>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="close_reason_list_view" model="ir.ui.view">
+    <field name="name">subscription.close.reason.list</field>
+    <field name="model">subscription.close.reason</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="visible_in_portal"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="close_reason_form_view" model="ir.ui.view">
+    <field name="name">subscription.close.reason.form</field>
+    <field name="model">subscription.close.reason</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <group string="Reason Definition">
+              <field name="name"/>
+              <field name="visible_in_portal"/>
+            </group>
+            <group string="Portal: Retention Step" invisible="not visible_in_portal">
+              <field name="retention_message" string="Message?" placeholder="Why leave us? We have offers..."/>
+              <field name="retention_button_text" string="Button Text" placeholder="The text to display on the call to action"/>
+              <field name="retention_button_link" string="Button Link" placeholder="The redirect link of the call to action"/>
+            </group>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+
+
+  <record id="subscription_pricelist_list_view" model="ir.ui.view">
+    <field name="name">subscription.pricelist.list</field>
+    <field name="model">subscription.pricelist</field>
+    <field name="arch" type="xml">
+      <list editable="bottom">
+        <field name="product_tmpl_id"/>
+        <field name="plan_id"/>
+        <field name="pricelist_id"/>
+        <field name="min_quantity"/>
+        <field name="packaging_uom_id"/>
+        <field name="unit_price"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="subscription_pricelist_form_view" model="ir.ui.view">
+    <field name="name">subscription.pricelist.form</field>
+    <field name="model">subscription.pricelist</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <field name="plan_id"/>
+            <field name="pricelist_id"/>
+            <field name="min_quantity"/>
+            <field name="packaging_uom_id"/>
+            <field name="unit_price"/>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="product_template_subscription_checkbox_view" model="ir.ui.view">
+    <field name="name">product.template.subscription.checkbox.inherit</field>
+    <field name="model">product.template</field>
+    <field name="inherit_id" ref="product.product_template_form_view"/>
+    <field name="arch" type="xml">
+      <span name="sale_option" position="after">
+        <span name="subscription_option" class="d-inline-flex">
+          <field name="subscription"/>
+          <label for="subscription"/>
+        </span>
+      </span>
+      <page name="inventory" position="after">
+        <page string="Subscription" name="subscription" invisible="not subscription">
+          <field name="subscription_pricelist_ids"/>
+        </page>
+      </page>
+    </field>
+  </record>
+
+  <record id="sale_order_form_view_subscription" model="ir.ui.view">
+    <field name="name">sale.order.form.inherit.subscription</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_form"/>
+    <field name="arch" type="xml">
+      <!-- Recurring Plan on order header -->
+      <field name="payment_term_id" position="after">
+        <field name="recurring_plan_id"/>
+        <field name="recurring_until" invisible="not recurring_plan_id"/>
+      </field>
+      <!-- Subscription Status badge in right header button box -->
+      <div name="button_box" position="inside">
+        <field name="subscription_status" widget="badge" invisible="not recurring_plan_id"
+               decoration-success="subscription_status == 'in_progress'"
+               decoration-danger="subscription_status == 'expired'"
+               decoration-secondary="subscription_status == 'draft'"
+               decoration-warning="subscription_status == 'paused'"
+               decoration-dark="subscription_status == 'cancelled'"/>
+      </div>
+    </field>
+  </record>
+
+  <record id="sale_order_list_subscription_tree" model="ir.ui.view">
+    <field name="name">sale.order.list.subscription</field>
+    <field name="model">sale.order</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="date_order" string="Start Date"/>
+        <field name="partner_id"/>
+        <field name="user_id"/>
+        <field name="client_order_ref" string="Customer Reference"/>
+        <field name="recurring_plan_id"/>
+        <field name="subscription_status" string="Status" widget="badge"/>
+        <field name="recurring_until" string="End Date"/>
+        <field name="amount_total" string="Total" widget="monetary"/>
+        <field name="state" string="Order Status" widget="badge"/>
+      </list>
+    </field>
+  </record>
+
+  <!-- Actions -->
+  <record id="action_subscription_plan" model="ir.actions.act_window">
+    <field name="name">Recurring Plans</field>
+    <field name="res_model">subscription.plan</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_subscription_pricelist" model="ir.actions.act_window">
+    <field name="name">Pricelist</field>
+    <field name="res_model">subscription.pricelist</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_close_reason" model="ir.actions.act_window">
+    <field name="name">Close Reasons</field>
+    <field name="res_model">subscription.close.reason</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+
+
+  <record id="action_activity_type" model="ir.actions.act_window">
+    <field name="name">Activity Types</field>
+    <field name="res_model">mail.activity.type</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="action_activity_plan" model="ir.actions.act_window">
+    <field name="name">Activity Plans</field>
+    <field name="res_model">mail.activity.plan</field>
+    <field name="view_mode">list,form</field>
+  </record>
+  <record id="sale_order_subscription_calendar" model="ir.ui.view">
+    <field name="name">sale.order.subscription.calendar</field>
+    <field name="model">sale.order</field>
+    <field name="arch" type="xml">
+      <calendar date_start="date_order" date_stop="recurring_until" color="subscription_status">
+        <field name="name"/>
+        <field name="partner_id"/>
+        <field name="recurring_plan_id"/>
+        <field name="subscription_status"/>
+      </calendar>
+    </field>
+  </record>
+
+  <record id="sale_order_subscription_graph" model="ir.ui.view">
+    <field name="name">sale.order.subscription.graph</field>
+    <field name="model">sale.order</field>
+    <field name="arch" type="xml">
+      <graph type="bar" sample="1">
+        <field name="recurring_plan_id"/>
+        <field name="subscription_status"/>
+        <field name="amount_total" type="sum"/>
+        <field name="mrr" type="sum"/>
+      </graph>
+    </field>
+  </record>
+
+  <record id="sale_order_subscription_pivot" model="ir.ui.view">
+    <field name="name">sale.order.subscription.pivot</field>
+    <field name="model">sale.order</field>
+    <field name="arch" type="xml">
+      <pivot>
+        <field name="recurring_plan_id" type="row"/>
+        <field name="subscription_status" type="col"/>
+        <field name="amount_total" type="measure"/>
+        <field name="mrr" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+
+  <record id="action_subscription_sale_orders" model="ir.actions.act_window">
+    <field name="name">Subscriptions</field>
+    <field name="res_model">sale.order</field>
+    <field name="view_mode">list,form,calendar,graph,pivot,activity</field>
+    <field name="view_id" ref="sale_order_list_subscription_tree"/>
+    <field name="domain">[('has_subscription_products', '=', True)]</field>
+    <field name="help" type="html">
+      <p>Show all quotations containing subscription products.</p>
+    </field>
+  </record>
+
+  <record id="sale_order_analysis_list" model="ir.ui.view">
+    <field name="name">sale.order.analysis.list</field>
+    <field name="model">sale.order</field>
+    <field name="arch" type="xml">
+      <list create="false">
+        <field name="name"/>
+        <field name="date_order"/>
+        <field name="partner_id"/>
+        <field name="user_id"/>
+        <field name="recurring_plan_id"/>
+        <field name="subscription_status"/>
+        <field name="recurring_until"/>
+        <field name="amount_total"/>
+        <field name="mrr"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="action_subscription_analysis" model="ir.actions.act_window">
+    <field name="name">Subscriptions Analysis</field>
+    <field name="res_model">sale.order</field>
+    <field name="view_mode">graph,list,pivot</field>
+    <field name="view_id" ref="sale_order_subscription_graph"/>
+    <field name="domain">[('has_subscription_products', '=', True)]</field>
+    <field name="help" type="html">
+      <p>Analyse subscription orders and recurring revenue.</p>
+    </field>
+  </record>
+
+  <!-- Menu -->
+  <menuitem id="menu_subscriptions_root" name="Subscriptions" sequence="100"
+            groups="base.group_user"/>
+  <menuitem id="menu_subscription_quotations" name="Subscriptions" parent="menu_subscriptions_root"
+            action="action_subscription_sale_orders" sequence="5"/>
+
+  <menuitem id="menu_subscription_reporting" name="Reporting" parent="menu_subscriptions_root"
+            sequence="50"/>
+  <menuitem id="menu_subscription_analysis" name="Subscriptions Analysis" parent="menu_subscription_reporting"
+            action="action_subscription_analysis" sequence="5"/>
+  <menuitem id="menu_subscription_config" name="Configuration" parent="menu_subscriptions_root"
+            sequence="90"/>
+  <menuitem id="menu_subscription_plan" name="Recurring Plans" parent="menu_subscription_config"
+            action="action_subscription_plan" sequence="5"/>
+  <menuitem id="menu_subscription_close_reason" name="Close Reasons" parent="menu_subscription_config"
+            action="action_close_reason" sequence="10"/>
+  <menuitem id="menu_subscription_activity_type" name="Activity Types" parent="menu_subscription_config"
+            action="action_activity_type" sequence="15"/>
+  <menuitem id="menu_subscription_activity_plan" name="Activity Plans" parent="menu_subscription_config"
+            action="action_activity_plan" sequence="20"/>
+</odoo>

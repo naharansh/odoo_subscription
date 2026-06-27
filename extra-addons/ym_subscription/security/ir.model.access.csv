@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_subscription_plan,subscription.plan,model_subscription_plan,base.group_user,1,1,1,1
+access_subscription_pricelist,subscription.pricelist,model_subscription_pricelist,base.group_user,1,1,1,1
+access_subscription_close_reason,subscription.close.reason,model_subscription_close_reason,base.group_user,1,1,1,1
+access_subscription_activity_type,subscription.activity.type,model_subscription_activity_type,base.group_user,1,1,1,1
+access_subscription_activity_plan,subscription.activity.plan,model_subscription_activity_plan,base.group_user,1,1,1,1
+access_subscription_plan_pricing,subscription.plan.pricing,model_subscription_plan_pricing,base.group_user,1,1,1,1
