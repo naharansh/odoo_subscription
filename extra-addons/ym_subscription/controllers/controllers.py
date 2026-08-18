@@ -8,7 +8,7 @@ from odoo.addons.portal.controllers.portal import CustomerPortal, pager as porta
 class SubscriptionPortal(CustomerPortal):
 
     # ------------------------------------------------------------
-    # My Subscriptions
+    # My Ym-Subscription
     # ------------------------------------------------------------
 
     def _prepare_home_portal_values(self, counters):

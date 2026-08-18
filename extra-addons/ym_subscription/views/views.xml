@@ -268,7 +268,7 @@
     <field name="name">sale.order.list.subscription</field>
     <field name="model">sale.order</field>
     <field name="arch" type="xml">
-      <list string="Subscriptions" default_order="date_order desc">
+      <list string="Ym-Subscription" default_order="date_order desc">
         <field name="name" string="Number"/>
         <field name="partner_id" string="Customer"/>
         <field name="next_invoice_date" string="Next Invoice"/>
@@ -387,7 +387,7 @@
   </record>
 
   <record id="action_subscription_sale_orders" model="ir.actions.act_window">
-    <field name="name">Subscriptions</field>
+    <field name="name">Ym-Subscription</field>
     <field name="res_model">sale.order</field>
     <field name="view_mode">list,form,calendar,graph,pivot,activity</field>
     <field name="view_ids" eval="[(5, 0, 0),
@@ -424,7 +424,7 @@
   </record>
 
   <record id="action_subscription_analysis" model="ir.actions.act_window">
-    <field name="name">Subscriptions Analysis</field>
+    <field name="name">Ym-Subscription Analysis</field>
     <field name="res_model">sale.order</field>
     <field name="view_mode">graph,list,pivot</field>
     <field name="view_id" ref="sale_order_subscription_graph"/>
@@ -443,7 +443,7 @@
     <field name="search_view_id" ref="sale_order_subscription_search"/>
     <field name="domain">[('has_subscription_products', '=', True), ('subscription_status', 'in', ('in_progress', 'expired')), ('recurring_plan_id.renew', '=', True)]</field>
     <field name="help" type="html">
-      <p>Subscriptions ready to be renewed.</p>
+      <p>Ym-Subscriptions ready to be renewed.</p>
     </field>
     <field name="context">{'search_default_subscription_active': 1}</field>
   </record>
@@ -475,9 +475,9 @@
   </record>
 
   <!-- Menu -->
-  <menuitem id="menu_subscriptions_root" name="Subscriptions" sequence="100"
+  <menuitem id="menu_subscriptions_root" name="Ym-Subscription" sequence="100"
             groups="base.group_user"/>
-  <menuitem id="menu_subscription_quotations" name="Subscriptions" parent="menu_subscriptions_root"
+  <menuitem id="menu_subscription_quotations" name="Subscription" parent="menu_subscriptions_root"
             action="action_subscription_sale_orders" sequence="5"/>
   <menuitem id="menu_subscription_to_renew" name="To Renew" parent="menu_subscription_quotations"
             action="action_subscription_to_renew" sequence="10"/>
@@ -485,7 +485,7 @@
             action="action_subscription_upsell" sequence="15"/>
   <menuitem id="menu_subscription_reporting" name="Reporting" parent="menu_subscriptions_root"
             sequence="50"/>
-  <menuitem id="menu_subscription_analysis" name="Subscriptions Analysis" parent="menu_subscription_reporting"
+  <menuitem id="menu_subscription_analysis" name="Subscription Analysis" parent="menu_subscription_reporting"
             action="action_subscription_analysis" sequence="5"/>
   <menuitem id="menu_subscription_mrr_analysis" name="MRR Analysis" parent="menu_subscription_reporting"
             action="action_subscription_mrr_analysis" sequence="10"/>

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <template id="portal_my_home_ym_subscription" name="Portal layout : Subscriptions menu entry" inherit_id="portal.portal_breadcrumbs" priority="30">
+    <template id="portal_my_home_ym_subscription" name="Portal layout : Ym-Subscription menu entry" inherit_id="portal.portal_breadcrumbs" priority="30">
         <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
             <li t-if="page_name == 'subscription'" t-attf-class="breadcrumb-item active">
-                Subscriptions
+                Ym-Subscription
             </li>
         </xpath>
     </template>
 
-    <template id="portal_my_home_subscription_card" name="Subscriptions" customize_show="True" inherit_id="portal.portal_my_home" priority="30">
+    <template id="portal_my_home_subscription_card" name="Ym-Subscription" customize_show="True" inherit_id="portal.portal_my_home" priority="30">
         <div id="portal_client_category" position="inside">
             <t t-call="portal.portal_docs_entry">
-                <t t-set="title">Your Subscriptions</t>
+                <t t-set="title">Your Ym-Subscription</t>
                 <t t-set="url" t-value="'/my/subscriptions'"/>
                 <t t-set="text">Follow or manage your recurring subscriptions</t>
                 <t t-set="placeholder_count" t-value="'subscription_count'"/>
@@ -20,12 +20,12 @@
         </div>
     </template>
 
-    <template id="portal_my_subscriptions" name="My Subscriptions">
+    <template id="portal_my_subscriptions" name="My Ym-Subscription">
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="True"/>
 
             <t t-call="portal.portal_searchbar">
-                <t t-set="title">Subscriptions</t>
+                <t t-set="title">Ym-Subscription</t>
             </t>
             <div t-if="not subscriptions" class="alert alert-warning" role="alert">
                 There are currently no subscriptions for your account.
@@ -212,7 +212,7 @@
                                     </form>
                                 </t>
 
-                                <a t-attf-href="/my/subscriptions" class="btn btn-link w-100">Back to My Subscriptions</a>
+                                <a t-attf-href="/my/subscriptions" class="btn btn-link w-100">Back to My Ym-Subscription</a>
                             </div>
                         </div>
                     </div>

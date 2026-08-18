@@ -13,13 +13,13 @@ Subscription Management Module for Odoo Community
 - MRR (Monthly Recurring Revenue) computation and tracking
 - Automatic recurring invoice generation via scheduled action
 - Kanban view grouped by subscription status
-- Reporting: Subscriptions Analysis, MRR Analysis
+- Reporting: Ym-Subscription Analysis, MRR Analysis
     """,
 
     'author': "YM Media",
     'website': "https://www.yourcompany.com",
 
-    'category': 'Sales/Subscriptions',
+    'category': 'Sales/Ym-Subscription',
     'version': '19.0.1.7.0',
     'application': True,
 
