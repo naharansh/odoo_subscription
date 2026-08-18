@@ -298,10 +298,7 @@ class SaleOrder(models.Model):
             for line in order.order_line:
                 if not line.product_id.product_tmpl_id.subscription:
                     continue
-                if order.pricelist_id and order.pricelist_id.discount_policy == 'without_discount':
-                    price = line.product_id.with_context(force_company=order.company_id.id).list_price
-                else:
-                    price = line.price_unit
+                price = line.price_unit
                 mrr += price * (1 - line.discount / 100.0) * line.product_uom_qty
             if order.recurring_plan_id and mrr:
                 dur = order.recurring_plan_id.recurrence_duration or 1
