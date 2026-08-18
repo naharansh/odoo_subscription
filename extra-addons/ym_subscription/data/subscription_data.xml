@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="subscription_close_reason_duplicate" model="subscription.close.reason">
+            <field name="name">Duplicate</field>
+        </record>
+        <record id="subscription_close_reason_late_payment" model="subscription.close.reason">
+            <field name="name">Late payment</field>
+        </record>
+        <record id="subscription_close_reason_lost_client" model="subscription.close.reason">
+            <field name="name">Lost client</field>
+        </record>
+        <record id="subscription_close_reason_needs" model="subscription.close.reason">
+            <field name="name">Needs</field>
+        </record>
+        <record id="subscription_close_reason_price_too_high" model="subscription.close.reason">
+            <field name="name">Price too high</field>
+        </record>
+        <record id="subscription_close_reason_quality" model="subscription.close.reason">
+            <field name="name">Quality</field>
+        </record>
+    </data>
+
+    <data>
+        <record id="subscription_expiration_reminder_email_template" model="mail.template">
+            <field name="name">Subscription: Expiration Reminder</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <field name="email_to">{{ object.partner_id.email }}</field>
+            <field name="subject">Your subscription {{ object.name }} expires on {{ object.recurring_until }}</field>
+            <field name="body_html" type="html">
+                <div style="margin:0;padding:0;background-color:#f4f4f7;font-family:Arial,Helvetica,sans-serif;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f4f7;padding:24px 0;">
+                        <tr>
+                            <td align="center">
+                                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+                                    <tr>
+                                        <td style="background-color:#714b67;color:#ffffff;padding:24px 32px;">
+                                            <span style="font-size:20px;font-weight:bold;">Your Subscription is Expiring</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:32px;">
+                                            <p style="margin:0 0 16px;font-size:15px;color:#333333;">
+                                                Hello <b><t t-out="object.partner_id.name"/></b>,
+                                            </p>
+                                            <p style="margin:0 0 16px;font-size:14px;color:#555555;">
+                                                Your subscription <b><t t-out="object.name"/></b>
+                                                <t t-if="object.recurring_plan_id"> (<t t-out="object.recurring_plan_id.name"/>)</t>
+                                                is set to expire on <b style="color:#714b67;"><t t-out="object.recurring_until"/></b>.
+                                            </p>
+                                            <p style="margin:0 0 24px;font-size:14px;color:#555555;">
+                                                To avoid any interruption of service, please renew your subscription before this date.
+                                            </p>
+                                            <p style="margin:0 0 24px;text-align:center;">
+                                                <a t-att-href="object.get_base_url() + '/my/subscriptions/' + str(object.id)"
+                                                   style="background-color:#714b67;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:14px;font-weight:bold;display:inline-block;">
+                                                    Manage Subscription
+                                                </a>
+                                            </p>
+                                            <p style="margin:0;font-size:13px;color:#999999;">
+                                                If you have any questions, feel free to contact us.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="background-color:#f4f4f7;padding:16px 32px;text-align:center;">
+                                            <span style="font-size:12px;color:#999999;">
+                                                <t t-out="object.company_id.name or ''"/>
+                                                <t t-if="object.company_id.phone"> | <t t-out="object.company_id.phone"/></t>
+                                                <t t-if="object.company_id.email"> | <t t-out="object.company_id.email"/></t>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </field>
+        </record>
+
+        <record id="subscription_expired_email_template" model="mail.template">
+            <field name="name">Subscription: Expired</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="email_from">{{ object.company_id.email or '' }}</field>
+            <field name="email_to">{{ object.partner_id.email }}</field>
+            <field name="subject">Your subscription {{ object.name }} has expired</field>
+            <field name="body_html" type="html">
+                <div style="margin:0;padding:0;background-color:#f4f4f7;font-family:Arial,Helvetica,sans-serif;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f4f7;padding:24px 0;">
+                        <tr>
+                            <td align="center">
+                                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08);">
+                                    <tr>
+                                        <td style="background-color:#714b67;color:#ffffff;padding:24px 32px;">
+                                            <span style="font-size:20px;font-weight:bold;">Your Subscription has Expired</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:32px;">
+                                            <p style="margin:0 0 16px;font-size:15px;color:#333333;">
+                                                Hello <b><t t-out="object.partner_id.name"/></b>,
+                                            </p>
+                                            <p style="margin:0 0 16px;font-size:14px;color:#555555;">
+                                                Your subscription <b><t t-out="object.name"/></b>
+                                                <t t-if="object.recurring_plan_id"> (<t t-out="object.recurring_plan_id.name"/>)</t>
+                                                has expired on <b style="color:#714b67;"><t t-out="object.recurring_until"/></b>.
+                                            </p>
+                                            <p style="margin:0 0 24px;font-size:14px;color:#555555;">
+                                                To restore your service, please renew your subscription.
+                                            </p>
+                                            <p style="margin:0 0 24px;text-align:center;">
+                                                <a t-att-href="object.get_base_url() + '/my/subscriptions/' + str(object.id)"
+                                                   style="background-color:#714b67;color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:14px;font-weight:bold;display:inline-block;">
+                                                    Renew Subscription
+                                                </a>
+                                            </p>
+                                            <p style="margin:0;font-size:13px;color:#999999;">
+                                                If you have any questions, feel free to contact us.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="background-color:#f4f4f7;padding:16px 32px;text-align:center;">
+                                            <span style="font-size:12px;color:#999999;">
+                                                <t t-out="object.company_id.name or ''"/>
+                                                <t t-if="object.company_id.phone"> | <t t-out="object.company_id.phone"/></t>
+                                                <t t-if="object.company_id.email"> | <t t-out="object.company_id.email"/></t>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </field>
+        </record>
+    </data>
+</odoo>

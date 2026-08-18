@@ -1,29 +1,39 @@
 {
-    'name': "Ym_subscription",
+    'name': "ym_subscription",
 
-    'summary': "Short (1 phrase/line) summary of the module's purpose",
+    'summary': "Subscription Management — Recurring Plans, MRR Tracking, Renewals & Lifecycle",
 
     'description': """
-Long description of module's purpose
+Subscription Management Module for Odoo Community
+===================================================
+- Mark products as subscription products
+- Assign recurring plans (monthly, quarterly, annual, etc.)
+- Manage subscription lifecycle: Draft → In Progress → Paused → Expired → Cancelled
+- Header actions: Renew, Upsell, Pause, Restart, Close
+- MRR (Monthly Recurring Revenue) computation and tracking
+- Automatic recurring invoice generation via scheduled action
+- Kanban view grouped by subscription status
+- Reporting: Subscriptions Analysis, MRR Analysis
     """,
 
-    'author': "My Company",
+    'author': "YM Media",
     'website': "https://www.yourcompany.com",
 
-    # Categories can be used to filter modules in modules listing
-    # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
-    # for the full list
-    'category': 'Uncategorized',
-    'version': '0.8',
+    'category': 'Sales/Subscriptions',
+    'version': '19.0.1.7.0',
     'application': True,
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'product', 'sale'],
+    'depends': ['base', 'product', 'sale', 'account', 'mail', 'portal', 'website'],
 
     # always loaded
     'data': [
         'security/ir.model.access.csv',
+        'data/cron_data.xml',
+        'data/subscription_data.xml',
+        'views/subscription_close_wizard.xml',
         'views/views.xml',
+        'views/portal_templates.xml',
         'views/templates.xml',
     ],
     # only loaded in demonstration mode

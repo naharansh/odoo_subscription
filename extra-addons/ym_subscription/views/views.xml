@@ -39,6 +39,11 @@
               <field name="invoice_email_template_id"/>
             </group>
           </group>
+          <group string="Automation">
+            <group>
+              <field name="activity_plan_id"/>
+            </group>
+          </group>
           <group string="Self-Service">
             <group>
               <field name="closable"/>
@@ -51,17 +56,24 @@
             </group>
           </group>
           <notebook>
-            <page string="Pricing" name="pricing">
-              <field name="pricing_ids">
-                <list>
-                  <field name="apply_to"/>
-                  <field name="product_tmpl_id"/>
-                  <field name="categ_id"/>
-                  <field name="fixed_price"/>
-                  <field name="min_quantity"/>
-                  <field name="uom_id"/>
-                  <field name="validity_start"/>
-                  <field name="validity_end"/>
+            <page string="Products" name="products">
+              <field name="pricing_ids" nolabel="1">
+                <list editable="bottom">
+                  <field name="product_tmpl_id" string="Product" required="1"/>
+                  <field name="fixed_price" string="Price"/>
+                  <field name="min_quantity" string="Min Quantity"/>
+                </list>
+              </field>
+            </page>
+            <page string="Automation Rules" name="automation">
+              <field name="automation_ids" nolabel="1">
+                <list editable="bottom">
+                  <field name="name"/>
+                  <field name="trigger"/>
+                  <field name="delay_days"/>
+                  <field name="activity_type_id"/>
+                  <field name="summary"/>
+                  <field name="user_id"/>
                 </list>
               </field>
             </page>
@@ -117,10 +129,21 @@
     <field name="model">subscription.close.reason</field>
     <field name="arch" type="xml">
       <form>
+        <header>
+          <button name="action_unarchive" type="object"
+                  class="btn-secondary"
+                  invisible="active"
+                  string="Unarchive"/>
+          <button name="action_archive" type="object"
+                  class="btn-secondary"
+                  invisible="not active"
+                  string="Archive"/>
+        </header>
         <sheet>
           <group>
             <group string="Reason Definition">
               <field name="name"/>
+              <field name="active" invisible="1"/>
               <field name="visible_in_portal"/>
             </group>
             <group string="Portal: Retention Step" invisible="not visible_in_portal">
@@ -182,7 +205,15 @@
       </span>
       <page name="inventory" position="after">
         <page string="Subscription" name="subscription" invisible="not subscription">
-          <field name="subscription_pricelist_ids"/>
+          <field name="subscription_pricelist_ids" nolabel="1">
+            <list editable="bottom">
+              <field name="plan_id" string="Recurring Plan"/>
+              <field name="pricelist_id" string="Pricelist" optional="show"/>
+              <field name="min_quantity" string="Min Qty"/>
+              <field name="packaging_uom_id" string="Packaging" optional="show"/>
+              <field name="unit_price" string="Price"/>
+            </list>
+          </field>
         </page>
       </page>
     </field>
@@ -197,16 +228,39 @@
       <field name="payment_term_id" position="after">
         <field name="recurring_plan_id"/>
         <field name="recurring_until" invisible="not recurring_plan_id"/>
+        <field name="close_reason_id" invisible="not recurring_plan_id or subscription_status not in ('expired', 'cancelled')"/>
       </field>
-      <!-- Subscription Status badge in right header button box -->
-      <div name="button_box" position="inside">
-        <field name="subscription_status" widget="badge" invisible="not recurring_plan_id"
-               decoration-success="subscription_status == 'in_progress'"
-               decoration-danger="subscription_status == 'expired'"
-               decoration-secondary="subscription_status == 'draft'"
-               decoration-warning="subscription_status == 'paused'"
-               decoration-dark="subscription_status == 'cancelled'"/>
-      </div>
+      <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
+        <field name="recurring_invoice" optional="hide"/>
+        <field name="recurring_next_date" optional="hide"/>
+        <field name="recurring_invoice_count" optional="hide"/>
+        <field name="recurring_invoice_limit" optional="hide"/>
+      </xpath>
+      <!-- Subscription header: action buttons -->
+      <xpath expr="//header" position="inside">
+        <button name="action_renew" string="Renew" type="object" class="btn-secondary"
+                invisible="subscription_status not in ('in_progress', 'expired') or not recurring_plan_id.renew"/>
+        <button name="action_prepare_upsell_order" string="Upsell" type="object" class="btn-secondary"
+                invisible="subscription_status != 'in_progress'"/>
+       
+        <button name="action_subscription_restart" string="Restart" type="object" class="btn-secondary"
+                invisible="subscription_status != 'paused'"/>
+        <button name="action_subscription_close" string="Close" type="object" class="btn-secondary"
+                invisible="subscription_status in ('cancelled', 'expired')"/>
+      </xpath>
+      <!-- Subscription status badge at extreme right of title row -->
+      <xpath expr="//div[hasclass('oe_title')]" position="after">
+        <div class="ms-auto d-flex align-items-center pe-3">
+          <field name="subscription_status" widget="badge"
+                 decoration-success="subscription_status == 'in_progress'"
+                 decoration-warning="subscription_status == 'paused'"
+                 decoration-danger="subscription_status in ('expired', 'cancelled')"
+                 decoration-secondary="subscription_status == 'draft'"
+                 class="fs-5"
+                 invisible="not recurring_plan_id"/>
+        </div>
+      </xpath>
+      
     </field>
   </record>
 
@@ -214,20 +268,19 @@
     <field name="name">sale.order.list.subscription</field>
     <field name="model">sale.order</field>
     <field name="arch" type="xml">
-      <list>
-        <field name="name"/>
-        <field name="date_order" string="Start Date"/>
-        <field name="partner_id"/>
-        <field name="user_id"/>
-        <field name="client_order_ref" string="Customer Reference"/>
-        <field name="recurring_plan_id"/>
-        <field name="subscription_status" string="Status" widget="badge"/>
-        <field name="recurring_until" string="End Date"/>
-        <field name="amount_total" string="Total" widget="monetary"/>
-        <field name="state" string="Order Status" widget="badge"/>
+      <list string="Subscriptions" default_order="date_order desc">
+        <field name="name" string="Number"/>
+        <field name="partner_id" string="Customer"/>
+        <field name="next_invoice_date" string="Next Invoice"/>
+        <field name="user_id" string="Salesperson"/>
+        <field name="mrr" string="Recurring MRR"/>
+        <field name="recurring_plan_id" string="Recurring Plan"/>
+        <field name="subscription_status" string="Status"/>
+        <field name="close_reason_id" string="Close Reason" optional="show"/>
       </list>
     </field>
   </record>
+
 
   <!-- Actions -->
   <record id="action_subscription_plan" model="ir.actions.act_window">
@@ -305,18 +358,30 @@
     <field name="model">sale.order</field>
     <field name="arch" type="xml">
       <search>
+        <field name="name" string="Number"/>
+        <field name="partner_id" string="Customer"/>
+        <field name="user_id" string="Salesperson"/>
+        <field name="recurring_plan_id" string="Recurring Plan"/>
+        <separator/>
         <filter name="subscription_active" string="Active"
                 domain="[('subscription_status', 'in', ('in_progress', 'paused'))]"/>
         <filter name="subscription_draft" string="Draft"
                 domain="[('subscription_status', '=', 'draft')]"/>
-        <filter name="subscription_closed" string="Closed"
-                domain="[('subscription_status', '=', 'closed')]"/>
+        <filter name="subscription_in_progress" string="In Progress"
+                domain="[('subscription_status', '=', 'in_progress')]"/>
+        <filter name="subscription_paused" string="Paused"
+                domain="[('subscription_status', '=', 'paused')]"/>
+        <filter name="subscription_expired" string="Expired"
+                domain="[('subscription_status', '=', 'expired')]"/>
         <filter name="subscription_cancelled" string="Cancelled"
                 domain="[('subscription_status', '=', 'cancelled')]"/>
+        <separator/>
         <filter name="group_by_plan" string="Recurring Plan"
                 context="{'group_by':'recurring_plan_id'}"/>
         <filter name="group_by_status" string="Status"
                 context="{'group_by':'subscription_status'}"/>
+        <filter name="group_by_salesperson" string="Salesperson"
+                context="{'group_by':'user_id'}"/>
       </search>
     </field>
   </record>
@@ -325,7 +390,13 @@
     <field name="name">Subscriptions</field>
     <field name="res_model">sale.order</field>
     <field name="view_mode">list,form,calendar,graph,pivot,activity</field>
-    <field name="view_id" ref="sale_order_list_subscription_tree"/>
+    <field name="view_ids" eval="[(5, 0, 0),
+                                  (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('sale_order_list_subscription_tree')}),
+                                  (0, 0, {'sequence': 2, 'view_mode': 'form'}),
+                                  (0, 0, {'sequence': 3, 'view_mode': 'calendar', 'view_id': ref('sale_order_subscription_calendar')}),
+                                  (0, 0, {'sequence': 4, 'view_mode': 'graph', 'view_id': ref('sale_order_subscription_graph')}),
+                                  (0, 0, {'sequence': 5, 'view_mode': 'pivot', 'view_id': ref('sale_order_subscription_pivot')}),
+                                  (0, 0, {'sequence': 6, 'view_mode': 'activity'})]"/>
     <field name="search_view_id" ref="sale_order_subscription_search"/>
     <field name="domain">[('has_subscription_products', '=', True)]</field>
     <field name="help" type="html">
@@ -338,7 +409,7 @@
     <field name="name">sale.order.analysis.list</field>
     <field name="model">sale.order</field>
     <field name="arch" type="xml">
-      <list create="false">
+      <list create="false" default_order="date_order desc">
         <field name="name"/>
         <field name="date_order"/>
         <field name="partner_id"/>
@@ -363,15 +434,61 @@
     </field>
   </record>
 
+  <!-- Renew & Upsell Actions -->
+  <record id="action_subscription_to_renew" model="ir.actions.act_window">
+    <field name="name">To Renew</field>
+    <field name="res_model">sale.order</field>
+    <field name="view_mode">list,form</field>
+    <field name="view_id" ref="sale_order_list_subscription_tree"/>
+    <field name="search_view_id" ref="sale_order_subscription_search"/>
+    <field name="domain">[('has_subscription_products', '=', True), ('subscription_status', 'in', ('in_progress', 'expired')), ('recurring_plan_id.renew', '=', True)]</field>
+    <field name="help" type="html">
+      <p>Subscriptions ready to be renewed.</p>
+    </field>
+    <field name="context">{'search_default_subscription_active': 1}</field>
+  </record>
+
+  <record id="action_subscription_upsell" model="ir.actions.act_window">
+    <field name="name">Upsell</field>
+    <field name="res_model">sale.order</field>
+    <field name="view_mode">list,form</field>
+    <field name="view_id" ref="sale_order_list_subscription_tree"/>
+    <field name="search_view_id" ref="sale_order_subscription_search"/>
+    <field name="domain">[('has_subscription_products', '=', True), ('subscription_status', '=', 'in_progress')]</field>
+    <field name="help" type="html">
+      <p>Active subscriptions eligible for upsell.</p>
+    </field>
+    <field name="context">{'search_default_subscription_active': 1}</field>
+  </record>
+
+  <!-- MRR Analysis Action -->
+  <record id="action_subscription_mrr_analysis" model="ir.actions.act_window">
+    <field name="name">MRR Analysis</field>
+    <field name="res_model">sale.order</field>
+    <field name="view_mode">pivot,graph</field>
+    <field name="view_id" ref="sale_order_subscription_pivot"/>
+    <field name="domain">[('has_subscription_products', '=', True), ('subscription_status', '=', 'in_progress')]</field>
+    <field name="help" type="html">
+      <p>Analyse Monthly Recurring Revenue.</p>
+    </field>
+    <field name="context">{'pivot_measures': ['mrr', 'amount_total'], 'pivot_row_groupby': ['recurring_plan_id'], 'pivot_col_groupby': ['subscription_status']}</field>
+  </record>
+
   <!-- Menu -->
   <menuitem id="menu_subscriptions_root" name="Subscriptions" sequence="100"
             groups="base.group_user"/>
   <menuitem id="menu_subscription_quotations" name="Subscriptions" parent="menu_subscriptions_root"
             action="action_subscription_sale_orders" sequence="5"/>
+  <menuitem id="menu_subscription_to_renew" name="To Renew" parent="menu_subscription_quotations"
+            action="action_subscription_to_renew" sequence="10"/>
+  <menuitem id="menu_subscription_upsell" name="Upsell" parent="menu_subscription_quotations"
+            action="action_subscription_upsell" sequence="15"/>
   <menuitem id="menu_subscription_reporting" name="Reporting" parent="menu_subscriptions_root"
             sequence="50"/>
   <menuitem id="menu_subscription_analysis" name="Subscriptions Analysis" parent="menu_subscription_reporting"
             action="action_subscription_analysis" sequence="5"/>
+  <menuitem id="menu_subscription_mrr_analysis" name="MRR Analysis" parent="menu_subscription_reporting"
+            action="action_subscription_mrr_analysis" sequence="10"/>
   <menuitem id="menu_subscription_config" name="Configuration" parent="menu_subscriptions_root"
             sequence="90"/>
   <menuitem id="menu_subscription_plan" name="Recurring Plans" parent="menu_subscription_config"

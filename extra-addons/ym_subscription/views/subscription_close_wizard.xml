@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="subscription_close_wizard_form_view" model="ir.ui.view">
+    <field name="name">subscription.close.wizard.form</field>
+    <field name="model">subscription.close.wizard</field>
+    <field name="arch" type="xml">
+      <form string="Close Subscription">
+        <sheet>
+          <group>
+            <field name="order_id" invisible="1"/>
+            <field name="close_reason_id" string="Close Reason"/>
+            <field name="close_reason_description" string="Description"
+                   placeholder="Optional additional details..."/>
+          </group>
+        </sheet>
+        <footer>
+          <button name="action_close" string="Confirm Close" type="object"
+                  class="btn-danger"/>
+          <button string="Discard" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+</odoo>
